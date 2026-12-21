@@ -1,0 +1,138 @@
+.dataset-switch {
+  width: min(100%, 290px);
+  min-width: 0;
+}
+.dataset-switch select,
+.studio select,
+.studio input {
+  min-width: 0;
+}
+.source-note {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--muted);
+}
+.studio {
+  padding: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.studio header,
+.studio-row,
+.chart-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.studio header {
+  justify-content: space-between;
+}
+.studio-row {
+  align-items: flex-end;
+  margin: 12px 0;
+}
+.studio-row .field {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.studio h2,
+.studio h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.studio p {
+  color: var(--muted);
+  margin: 7px 0 14px;
+}
+.studio [role="alert"] {
+  color: var(--red);
+}
+.studio section {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.studio .insight-notes {
+  background: #f6f9ff;
+  border-color: #dbe7ff;
+}
+.studio ul {
+  padding-left: 18px;
+}
+.studio-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+.studio-stats div {
+  background: var(--sidebar);
+  border-radius: 8px;
+  padding: 12px;
+}
+.studio-stats span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.studio-stats strong {
+  display: block;
+  font-size: 21px;
+}
+.chart-switch {
+  margin: 12px 0;
+}
+.chart-switch button {
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+.chart-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.chart-switch button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.studio td {
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  .studio {
+    padding: 12px;
+  }
+  .studio section {
+    padding: 10px;
+  }
+  .data-page .page-heading {
+    flex-wrap: wrap;
+  }
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px 70px 65px;
+  width: 100%;
+  padding: 9px 2px;
+  gap: 4px;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rank-row span:last-child {
+  color: var(--accent);
+}
+.rank-row:hover {
+  background: var(--surface-blue);
+}

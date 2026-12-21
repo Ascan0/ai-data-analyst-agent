@@ -375,6 +375,11 @@ def _importance(
     return sorted(rows, key=lambda row: abs(float(row["importance_mean"] or 0)), reverse=True)[:20]
 
 
+def _selection_score(row: dict[str, Any]) -> float:
+    score = row.get("cv_score_mean")
+    return float(score) if score is not None else -math.inf
+
+
 def train_and_compare(context: dict[str, Any]) -> dict[str, Any]:
     frame = pd.read_parquet(str(context["data_path"]))
     spec = dict(context["analysis_spec"])
@@ -448,7 +453,7 @@ def train_and_compare(context: dict[str, Any]) -> dict[str, Any]:
         or [row for row in usable if row["name"] != "dummy"]
         or usable
     )
-    selected_row = max(selection_pool, key=lambda row: float(row.get("cv_score_mean") or -math.inf))
+    selected_row = max(selection_pool, key=_selection_score)
     selected_name = str(selected_row["name"])
     selected_model = fitted[selected_name]
     baseline_model = fitted.get("dummy")

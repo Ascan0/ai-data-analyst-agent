@@ -14,7 +14,7 @@ import type {
   AssistantTurnAccepted,
   Artifact,
   AuthConfig,
-  ChartQuery,
+  ChartQuery, MergePlan, MergePreview, MergeSave, ProfileReport, SeriesInput, SeriesResult, VersionInput,
   ChartResult,
   Claim,
   CleaningOperation,
@@ -51,7 +51,7 @@ function readCookie(name: string): string | null {
   return entry ? decodeURIComponent(entry.slice(prefix.length)) : null;
 }
 
-function idempotencyKey() {
+export function idempotencyKey() {
   return crypto.randomUUID();
 }
 
@@ -196,6 +196,24 @@ export const apiClient = {
     const params = new URLSearchParams({ limit: "50" });
     if (cursor) params.set("cursor", cursor);
     return request(`/projects/${projectId}/datasets/${datasetId}/versions/${versionId}/preview?${params}`);
+  },
+
+  getProfileReport(projectId: string, input: VersionInput) {
+    return request<ProfileReport>(`/projects/${projectId}/profile-report`, { method: "POST", body: JSON.stringify(input) });
+  },
+
+  getChartSeries(projectId: string, input: SeriesInput) {
+    return request<SeriesResult>(`/projects/${projectId}/chart-series`, { method: "POST", body: JSON.stringify(input) });
+  },
+
+  previewMerge(projectId: string, plan: MergePlan) {
+    return request<MergePreview>(`/projects/${projectId}/merge/preview`, { method: "POST", body: JSON.stringify(plan) });
+  },
+
+  saveMerge(projectId: string, payload: MergeSave, key: string) {
+    return request<{dataset: Dataset; version: DatasetVersion}>(`/projects/${projectId}/merge/save`, {
+      method: "POST", headers: { "Idempotency-Key": key }, body: JSON.stringify(payload),
+    });
   },
 
   previewDatasetChart(projectId: string, versionId: string, query: ChartQuery): Promise<ChartResult> {

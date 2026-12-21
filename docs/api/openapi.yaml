@@ -278,6 +278,107 @@ paths:
           $ref: "#/components/responses/Conflict"
         default:
           $ref: "#/components/responses/Error"
+  /projects/{project_id}/profile-report:
+    post:
+      tags:
+      - Datasets
+      summary: Profile Report
+      operationId: getProfileReport
+      security:
+      - HTTPBearer: []
+      parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileReport'
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{project_id}/chart-series:
+    post:
+      tags:
+      - Datasets
+      summary: Chart Series
+      operationId: getChartSeries
+      security:
+      - HTTPBearer: []
+      parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeriesInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeriesResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{project_id}/merge/preview:
+    post:
+      tags:
+      - Datasets
+      summary: Preview Merge
+      operationId: previewMerge
+      security:
+      - HTTPBearer: []
+      parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergePlan'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MergePreview'
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{project_id}/merge/save:
+    post:
+      tags:
+      - Datasets
+      summary: Confirm Merge
+      operationId: saveMerge
+      security:
+      - HTTPBearer: []
+      parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergeSave'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MergeResult'
+        default:
+          $ref: '#/components/responses/Error'
   /projects/{project_id}/datasets:
     parameters:
       - $ref: "#/components/parameters/ProjectId"
@@ -2323,6 +2424,246 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/SemanticMetric"
+    VersionInput:
+      properties:
+        version_id:
+          type: string
+          maxLength: 100
+          minLength: 1
+        revision:
+          type: integer
+          minimum: 1.0
+      additionalProperties: false
+      type: object
+      required:
+      - version_id
+      - revision
+    MergePlan:
+      properties:
+        left:
+          $ref: '#/components/schemas/VersionInput'
+        right:
+          $ref: '#/components/schemas/VersionInput'
+        mode:
+          type: string
+          enum:
+          - left
+          - inner
+          - append
+        left_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+        right_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+      additionalProperties: false
+      type: object
+      required:
+      - left
+      - right
+      - mode
+    MergePreview:
+      properties:
+        left_rows:
+          type: integer
+        right_rows:
+          type: integer
+        matched_left:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        ignored_right_nulls:
+          type: integer
+        output_rows:
+          type: integer
+        output_columns:
+          items:
+            type: string
+          type: array
+        omitted_columns:
+          type: integer
+        token:
+          type: string
+      type: object
+      required:
+      - left_rows
+      - right_rows
+      - matched_left
+      - ignored_right_nulls
+      - output_rows
+      - output_columns
+      - omitted_columns
+      - token
+    MergeSave:
+      properties:
+        plan:
+          $ref: '#/components/schemas/MergePlan'
+        token:
+          type: string
+          maxLength: 100
+          minLength: 1
+        name:
+          type: string
+          maxLength: 120
+          minLength: 1
+      additionalProperties: false
+      type: object
+      required:
+      - plan
+      - token
+      - name
+    MergeResult:
+      properties:
+        dataset:
+          $ref: '#/components/schemas/Dataset'
+        version:
+          $ref: '#/components/schemas/DatasetVersion'
+      type: object
+      required:
+      - dataset
+      - version
+    ColumnInsight:
+      properties:
+        name:
+          type: string
+        missing:
+          type: integer
+        distinct:
+          type: integer
+        nonfinite:
+          type: integer
+        mean:
+          anyOf:
+          - type: number
+          - type: 'null'
+        skew:
+          anyOf:
+          - type: number
+          - type: 'null'
+        outliers:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        box:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+        flags:
+          items:
+            type: string
+          type: array
+      type: object
+      required:
+      - name
+      - missing
+      - distinct
+      - nonfinite
+      - mean
+      - skew
+      - outliers
+      - box
+      - flags
+    Association:
+      properties:
+        x:
+          type: string
+        y:
+          type: string
+        pairs:
+          type: integer
+        r:
+          anyOf:
+          - type: number
+          - type: 'null'
+      type: object
+      required:
+      - x
+      - y
+      - pairs
+      - r
+    ProfileReport:
+      properties:
+        source:
+          $ref: '#/components/schemas/VersionInput'
+        rows:
+          type: integer
+        omitted:
+          type: integer
+        duplicates:
+          type: integer
+        columns:
+          items:
+            $ref: '#/components/schemas/ColumnInsight'
+          type: array
+        numeric:
+          items:
+            type: string
+          type: array
+        associations:
+          items:
+            $ref: '#/components/schemas/Association'
+          type: array
+        advice:
+          items:
+            type: string
+          type: array
+      type: object
+      required:
+      - source
+      - rows
+      - omitted
+      - duplicates
+      - columns
+      - numeric
+      - associations
+      - advice
+    SeriesInput:
+      properties:
+        source:
+          $ref: '#/components/schemas/VersionInput'
+        x:
+          type: string
+        y:
+          type: string
+        kind:
+          type: string
+          enum:
+          - line
+          - scatter
+      additionalProperties: false
+      type: object
+      required:
+      - source
+      - x
+      - y
+      - kind
+    SeriesResult:
+      properties:
+        query:
+          $ref: '#/components/schemas/SeriesInput'
+        total_rows:
+          type: integer
+        valid_rows:
+          type: integer
+        total_points:
+          type: integer
+        points:
+          items:
+            items:
+              type: number
+            type: array
+          type: array
+      type: object
+      required:
+      - query
+      - total_rows
+      - valid_rows
+      - total_points
+      - points
     ChartQuery:
       type: object
       additionalProperties: false

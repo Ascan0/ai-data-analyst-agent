@@ -570,3 +570,10 @@ export interface AssistantTraceCompareResult {
     latency_ms: number;
   }>;
 }
+export type MergePlan = Schemas["MergePlan"];
+export type MergePreview = Schemas["MergePreview"];
+export type MergeSave = Schemas["MergeSave"];
+export type ProfileReport = Schemas["ProfileReport"];
+export type SeriesInput = Schemas["SeriesInput"];
+export type SeriesResult = Schemas["SeriesResult"];
+export type VersionInput = Schemas["VersionInput"];

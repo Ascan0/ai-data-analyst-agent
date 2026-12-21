@@ -24,8 +24,12 @@ import { useJobPolling } from "../../hooks/useJobPolling";
 import { formatDateTime, formatNumber, shortId } from "../../lib/format";
 import { queryKeys } from "../../lib/queryKeys";
 import { ProfileExplorer } from "./ProfileExplorer";
+import { MergePanel } from "./MergePanel";
+import { Insights } from "./Insights";
+import "./studio.css";
 
-type DataTab = "profile" | "preview" | "schema" | "metrics" | "diff";
+const demo = (import.meta.env.VITE_API_MODE ?? "mock") === "mock";
+type DataTab = "merge" | "insights" | "profile" | "preview" | "schema" | "metrics" | "diff";
 
 const semanticOptions: SemanticType[] = [
   "numeric", "categorical", "datetime", "boolean", "identifier", "text",
@@ -181,7 +185,17 @@ function SemanticMetricEditor({ columns }: { columns: ColumnSchema[] }) {
 }
 
 export function DataPage() {
-  const { project, dataset, version, setVersion } = useAppContext();
+  const { dataset } = useAppContext();
+  return <DatasetWorkspace key={dataset?.dataset_id} />;
+}
+
+function DatasetWorkspace() {
+  const { project, dataset, version, setVersion, setDataset } = useAppContext();
+  const datasets = useQuery({
+    queryKey: queryKeys.datasets(project?.project_id ?? "none"),
+    queryFn: () => apiClient.listDatasets(project!.project_id),
+    enabled: Boolean(project),
+  });
   const [tab, setTab] = useState<DataTab>("preview");
   const [search, setSearch] = useState("");
   const [comparisonBaseId, setComparisonBaseId] = useState("");
@@ -201,7 +215,7 @@ export function DataPage() {
   const schemaQuery = useQuery({
     queryKey: queryKeys.schema(project?.project_id ?? "none", version?.version_id ?? "none"),
     queryFn: () => apiClient.getDatasetSchema(project!.project_id, version!.version_id),
-    enabled: Boolean(project && version && ["schema", "metrics", "profile"].includes(tab)),
+    enabled: Boolean(project && version && ["schema", "metrics", "profile", "merge", "insights"].includes(tab)),
   });
   const comparisonMutation = useMutation({
     mutationFn: () => apiClient.compareDatasetVersions(
@@ -245,6 +259,14 @@ export function DataPage() {
     <div className="data-page">
       <header className="page-heading compact">
         <div><h1>数据与版本</h1><p>原始数据只读保存，每次确认的转换都会生成新版本。</p></div>
+        <label className="field dataset-switch"><span>当前数据集</span>
+          <select value={dataset.dataset_id} onChange={e => {
+            const next = datasets.data?.items.find(item => item.dataset_id === e.target.value);
+            if (next) { setDataset(next); setTab("preview"); }
+          }}>{datasets.data?.items.map(d => <option key={d.dataset_id} value={d.dataset_id} disabled={!d.current_version_id}>
+            {d.name} · {shortId(d.dataset_id)}
+          </option>)}</select>
+        </label>
       </header>
       <div className="data-workspace">
         <aside className="version-rail">
@@ -268,6 +290,8 @@ export function DataPage() {
           <div className="tabbar" role="tablist">
             <button aria-selected={tab === "preview"} className={tab === "preview" ? "is-active" : ""} onClick={() => setTab("preview")} role="tab">数据预览</button>
             <button aria-selected={tab === "profile"} className={tab === "profile" ? "is-active" : ""} onClick={() => setTab("profile")} role="tab">画像与图表</button>
+            {(["insights", "merge"] as const).map(t => <button key={t} role="tab" aria-selected={tab === t}
+              className={tab === t ? "is-active" : ""} onClick={() => setTab(t)}>{t === "merge" ? "合并数据" : "智能画像报告"}</button>)}
             <button aria-selected={tab === "schema"} className={tab === "schema" ? "is-active" : ""} onClick={() => setTab("schema")} role="tab">字段 Schema</button>
             <button aria-selected={tab === "metrics"} className={tab === "metrics" ? "is-active" : ""} onClick={() => setTab("metrics")} role="tab">语义指标</button>
             <button aria-selected={tab === "diff"} className={tab === "diff" ? "is-active" : ""} onClick={() => setTab("diff")} role="tab">版本差异</button>
@@ -298,6 +322,16 @@ export function DataPage() {
                 </footer>
               </div>
             ) : null}
+            {(tab === "merge" || tab === "insights") && project && (
+              demo ? <EmptyState title="需要连接后端" description="演示模式仅提供样例预览。请连接后端并上传数据，再生成报告或合并数据。" />
+              : schemaQuery.isError ? <p role="alert">{schemaQuery.error.message} <Button onClick={() => schemaQuery.refetch()}>重试</Button></p>
+              : !schemaQuery.data || schemaQuery.data.dataset_version_id !== version.version_id ? <LoadingBlock rows={5} />
+              : <div className="studio" key={`${project.project_id}/${version.version_id}/${schemaQuery.data.revision}`}>
+                {tab === "merge" ? <MergePanel projectId={project.project_id} left={schemaQuery.data}
+                  datasets={datasets.data?.items ?? []} onDone={() => setTab("preview")} />
+                  : <Insights projectId={project.project_id} schema={schemaQuery.data} />}
+              </div>
+            )}
             {tab === "profile" && project ? schemaQuery.isError ? (
               <div role="alert" className="form-stack">{schemaQuery.error.message}
                 <Button onClick={() => schemaQuery.refetch()}>重新加载字段</Button>
@@ -358,6 +392,7 @@ export function DataPage() {
         </section>
         <aside className="facts-rail">
           <h2>数据集信息</h2>
+          {version.operation_summary && <p className="source-note">{version.operation_summary}</p>}
           <dl>
             <div><dt>文件类型</dt><dd>{dataset.source_type.toUpperCase()}</dd></div>
             <div><dt>数据规模</dt><dd>{formatNumber(version.row_count)} 行</dd></div>
