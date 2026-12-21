@@ -25,6 +25,7 @@ import type {
   ErrorDetail,
   Job,
   Page,
+  ParseOptions,
   Project,
   ProjectCreate,
   QualityIssue,
@@ -169,11 +170,13 @@ export const apiClient = {
     return requestAll(`/projects/${projectId}/datasets`);
   },
 
-  uploadDataset(projectId: string, file: File, datasetName: string): Promise<Job> {
+  uploadDataset(projectId: string, file: File, datasetName: string, options: ParseOptions = {}): Promise<Job> {
     if (API_MODE === "mock") return mockApi.uploadDataset(projectId, file, datasetName).then((value) => jobSchema.parse(value));
     const body = new FormData();
     body.append("file", file);
     body.append("dataset_name", datasetName);
+    const parseOptions = JSON.stringify(options);
+    if (parseOptions !== "{}") body.append("parse_options", parseOptions);
     return request<unknown>(`/projects/${projectId}/datasets`, {
       method: "POST",
       headers: { "Idempotency-Key": idempotencyKey() },
