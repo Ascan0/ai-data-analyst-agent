@@ -266,7 +266,42 @@ AnalysisRole = Literal[
 ]
 
 
+class ColumnCounts(BaseModel):
+    row_count: int = Field(ge=0)
+    null_count: int = Field(ge=0)
+    unique_count: int = Field(ge=0)
+
+
+class ChartQuery(StrictModel):
+    revision: int = Field(ge=1)
+    dimension: str = Field(min_length=1, max_length=255)
+    aggregation: Literal["count", "sum", "average", "minimum", "maximum", "histogram"]
+    measure: str | None = Field(default=None, min_length=1, max_length=255)
+
+    @model_validator(mode="after")
+    def validate_measure(self) -> ChartQuery:
+        if (self.aggregation in {"count", "histogram"}) != (self.measure is None):
+            raise ValueError("计数和直方图不使用指标，其他聚合必须选择指标")
+        return self
+
+
+class ChartPoint(BaseModel):
+    label: str
+    value: float = Field(allow_inf_nan=False)
+    rows: int = Field(ge=0)
+
+
+class ChartResult(BaseModel):
+    dataset_version_id: str
+    query: ChartQuery
+    total_rows: int
+    valid_rows: int
+    total_groups: int
+    points: list[ChartPoint] = Field(max_length=12)
+
+
 class ColumnSchema(BaseModel):
+    counts: ColumnCounts | None = None
     name: str
     physical_type: Literal["integer", "float", "string", "boolean", "datetime", "binary", "unknown"]
     semantic_type: SemanticType

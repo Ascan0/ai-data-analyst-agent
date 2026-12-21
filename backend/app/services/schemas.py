@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.api.schemas import ColumnSchema, DatasetSchema, SchemaPatch
+from app.api.schemas import ColumnCounts, ColumnSchema, DatasetSchema, SchemaPatch
 from app.core.clock import utc_now
 from app.core.ids import new_id
 from app.domain.errors import not_found, permission_denied, state_conflict
@@ -17,7 +17,13 @@ LOW_CONFIDENCE_THRESHOLD = 0.85
 
 
 def _column_to_schema(row: ColumnSchemaRow) -> ColumnSchema:
+    counts = None
+    if not row.sensitive and row.analysis_role != "excluded":
+        keys = ("row_count", "null_count", "unique_count")
+        if all(isinstance(row.profile_json.get(key), int) for key in keys):
+            counts = ColumnCounts.model_validate(row.profile_json)
     return ColumnSchema(
+        counts=counts,
         name=row.name,
         physical_type=row.physical_type,
         semantic_type=row.semantic_type,

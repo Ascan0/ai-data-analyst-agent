@@ -10,6 +10,8 @@ import type {
   AssistantTraceReplay,
   AssistantTurnAccepted,
   Artifact,
+  ChartQuery,
+  ChartResult,
   Claim,
   CleaningOperation,
   CleaningPlan,
@@ -353,9 +355,48 @@ export const mockApi = {
     };
   },
 
+  async previewDatasetChart(versionId: string, query: ChartQuery): Promise<ChartResult> {
+    await wait();
+    const { dimension, measure, aggregation } = query;
+    const groups = new Map<string, number[]>();
+    const amounts = seedRows.map(row => Number(row[dimension]));
+    const min = Math.min(...amounts);
+    const max = Math.max(...amounts);
+    const bins = min === max ? 1 : 10;
+    for (const row of seedRows) {
+      let label = String(row[dimension]);
+      if (aggregation === "histogram") {
+        const step = (max - min) / bins;
+        const i = step ? Math.min(bins - 1, Math.floor((Number(row[dimension]) - min) / step)) : 0;
+        label = String(i);
+      }
+      groups.set(label, [...(groups.get(label) ?? []), measure ? Number(row[measure]) : 1]);
+    }
+    const points = aggregation === "histogram" ? Array.from({ length: bins }, (_, i) => {
+      const rows = groups.get(String(i))?.length ?? 0;
+      const step = (max - min) / bins;
+      const label = bins === 1 ? String(min) : `[${min + i * step}, ${min + (i + 1) * step}${i === bins - 1 ? "]" : ")"}`;
+      return { label, rows, value: rows };
+    }) : [...groups].map(([label, values]) => {
+      const sum = values.reduce((a, b) => a + b, 0);
+      const value = aggregation === "average" ? sum / values.length
+        : aggregation === "maximum" ? Math.max(...values)
+        : aggregation === "minimum" ? Math.min(...values) : sum;
+      return { label, rows: values.length, value };
+    }).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+    return { dataset_version_id: versionId, query, total_rows: seedRows.length,
+      valid_rows: seedRows.length, total_groups: points.length, points };
+  },
+
   async getDatasetSchema(versionId: string): Promise<DatasetSchema> {
     await wait();
-    return { ...structuredClone(schemas), dataset_version_id: versionId };
+    const columns = schemas.columns.map(column => {
+      if (column.sensitive || column.analysis_role === "excluded") return column;
+      const values = seedRows.map(row => row[column.name]).filter(v => v != null);
+      return { ...column, counts: { row_count: seedRows.length, null_count: seedRows.length - values.length,
+        unique_count: new Set(values).size } };
+    });
+    return structuredClone({ ...schemas, columns, dataset_version_id: versionId });
   },
 
   async updateDatasetSchema(_projectId: string, _versionId: string, patch: SchemaPatch): Promise<DatasetSchema> {

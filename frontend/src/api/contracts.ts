@@ -142,7 +142,12 @@ export interface DataPreview {
   masked_columns: string[];
 }
 
+type Schemas = import("./generated/schema").components["schemas"];
+export type ChartQuery = Schemas["ChartQuery"];
+export type ChartResult = Schemas["ChartResult"];
+
 export interface ColumnSchema {
+  counts?: Schemas["ColumnCounts"] | null;
   name: string;
   physical_type: PhysicalType;
   semantic_type: SemanticType;

@@ -23,8 +23,9 @@ import { useAppContext } from "../../context/AppContext";
 import { useJobPolling } from "../../hooks/useJobPolling";
 import { formatDateTime, formatNumber, shortId } from "../../lib/format";
 import { queryKeys } from "../../lib/queryKeys";
+import { ProfileExplorer } from "./ProfileExplorer";
 
-type DataTab = "preview" | "schema" | "metrics" | "diff";
+type DataTab = "profile" | "preview" | "schema" | "metrics" | "diff";
 
 const semanticOptions: SemanticType[] = [
   "numeric", "categorical", "datetime", "boolean", "identifier", "text",
@@ -200,7 +201,7 @@ export function DataPage() {
   const schemaQuery = useQuery({
     queryKey: queryKeys.schema(project?.project_id ?? "none", version?.version_id ?? "none"),
     queryFn: () => apiClient.getDatasetSchema(project!.project_id, version!.version_id),
-    enabled: Boolean(project && version && ["schema", "metrics"].includes(tab)),
+    enabled: Boolean(project && version && ["schema", "metrics", "profile"].includes(tab)),
   });
   const comparisonMutation = useMutation({
     mutationFn: () => apiClient.compareDatasetVersions(
@@ -266,6 +267,7 @@ export function DataPage() {
           </header>
           <div className="tabbar" role="tablist">
             <button aria-selected={tab === "preview"} className={tab === "preview" ? "is-active" : ""} onClick={() => setTab("preview")} role="tab">数据预览</button>
+            <button aria-selected={tab === "profile"} className={tab === "profile" ? "is-active" : ""} onClick={() => setTab("profile")} role="tab">画像与图表</button>
             <button aria-selected={tab === "schema"} className={tab === "schema" ? "is-active" : ""} onClick={() => setTab("schema")} role="tab">字段 Schema</button>
             <button aria-selected={tab === "metrics"} className={tab === "metrics" ? "is-active" : ""} onClick={() => setTab("metrics")} role="tab">语义指标</button>
             <button aria-selected={tab === "diff"} className={tab === "diff" ? "is-active" : ""} onClick={() => setTab("diff")} role="tab">版本差异</button>
@@ -296,6 +298,15 @@ export function DataPage() {
                 </footer>
               </div>
             ) : null}
+            {tab === "profile" && project ? schemaQuery.isError ? (
+              <div role="alert" className="form-stack">{schemaQuery.error.message}
+                <Button onClick={() => schemaQuery.refetch()}>重新加载字段</Button>
+              </div>
+            ) : schemaQuery.data && schemaQuery.data.dataset_version_id === version.version_id ? (
+              <ProfileExplorer key={`${project.project_id}/${version.version_id}/${schemaQuery.data.revision}`}
+                projectId={project.project_id} schema={schemaQuery.data} versionNumber={version.version_number}
+                onRefresh={() => schemaQuery.refetch()} />
+            ) : <LoadingBlock rows={6} /> : null}
             {tab === "schema" ? schemaQuery.isLoading ? <LoadingBlock rows={8} /> : schemaQuery.data ? (
               <SchemaEditor columns={schemaQuery.data.columns} revision={schemaQuery.data.revision} />
             ) : null : null}

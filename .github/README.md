@@ -2,9 +2,15 @@
 
 把 CSV、Excel 或 Parquet 表格变成一份可以核对的分析报告。先检查数据质量，再比较候选模型，最后回看每个数字来自哪次计算。
 
-[导入设置](../README.md#导入数据) · [本地启动](../README.md#开始开发) · [评测方法](../docs/quality/AGENT_EVALUATION.md) · [完整开发文档](../README.md)
+[画像与图表](../docs/product/PROFILE_CHARTS.md) · [导入设置](../README.md#导入数据) · [本地启动](../README.md#开始开发) · [评测方法](../docs/quality/AGENT_EVALUATION.md) · [完整开发文档](../README.md)
 
 ![DataTrace 分层数据表与统计图](../docs/design/cover.jpg)
+
+## 先看看数据
+
+在「数据 → 画像与图表」输入 `按地区统计销售额总和`，再固定结果，换成 `销售额分布` 对照查看。界面会列出有效行数和缺失比例。两步都无需训练模型。
+
+[下载示例 CSV](../docs/product/orders.csv) · [查看实测截图和统计口径](../docs/product/PROFILE_CHARTS.md)
 
 ## 如何核对一条结论？
 
