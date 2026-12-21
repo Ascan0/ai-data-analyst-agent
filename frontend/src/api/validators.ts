@@ -5,7 +5,7 @@ const errorDetailSchema = z.object({
   message: z.string(),
   request_id: z.string(),
   retryable: z.boolean(),
-  details: z.record(z.unknown()),
+  details: z.record(z.string(), z.unknown()),
 });
 
 export const projectSchema = z.object({
