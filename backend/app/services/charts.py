@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from decimal import Decimal
 
 import numpy as np
 import pyarrow.parquet as pq
@@ -41,8 +42,11 @@ def _histogram(values: list[float]) -> list[ChartPoint]:
         return [ChartPoint(label=str(low), value=len(values), rows=len(values))]
     if not math.isfinite(high - low):
         raise validation_error("数值跨度过大，无法可靠分箱")
-    # Adjacent floats can collapse into the same boundary.
-    edges = np.unique(np.linspace(low, high, 11))
+    # Compute decimal boundaries once so a value such as 4.7 lands in the
+    # interval beginning at 4.7, even if repeated binary steps drift above it.
+    start, end = Decimal(str(low)), Decimal(str(high))
+    step = (end - start) / 10
+    edges = np.unique([low, *(float(start + step * i) for i in range(1, 10)), high])
     counts, _ = np.histogram(values, bins=edges)
     return [
         ChartPoint(

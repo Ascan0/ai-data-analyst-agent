@@ -135,3 +135,10 @@ def test_chart_truncation_uses_all_groups(app_client, auth_headers, create_proje
     assert result["valid_rows"] == 280
     assert result["total_groups"] == 14
     assert [p["value"] for p in result["points"]] == [i * 20 for i in range(13, 1, -1)]
+
+
+def test_decimal_boundary_uses_displayed_bin():
+    bins = charts._histogram([-10.0, 4.7, 11.0])
+    assert bins[7].label == "[4.7, 6.8)"
+    assert bins[7].rows == 1
+    assert sum(item.rows for item in bins) == 3
