@@ -14,72 +14,26 @@ models:
 license: apache-2.0
 ---
 
-# AI Data Analyst Agent
+# DataTrace · AI 数据分析工作台
 
-面向 CSV、Excel 和 Parquet 的证据优先数据分析工作流系统。项目采用
-React + FastAPI 前后端分离架构，以 OpenAPI 作为接口唯一事实源。
+上传 CSV、Excel 或 Parquet 文件，检查数据质量，训练并比较模型，再导出分析报告。你可以逐步核对每个结论用到的数据、指标和工具调用。
 
-## 历史上线记录与开发进度
+[本地启动](#开始开发) · [建模方法](#真实分析与建模) · [Agent 评测](docs/quality/AGENT_EVALUATION.md) · [项目状态](docs/development/PROJECT_STATUS.md)
 
-**2026-10-10 开发复核**：已恢复 `master@191250b` 上下文，修复结构化记忆的版本与
-到期边界；本地后端 205 项、前端 37 项测试及类型、契约、构建和离线 Agent 门禁通过。
-以下 2026-09-17 上线信息为历史记录，线上当前状态本轮未核验。详见
-[项目状态](docs/development/PROJECT_STATUS.md)。
+![DataTrace 分层数据表与统计图](docs/design/cover.jpg)
 
-历史网站地址：[DataTrace 在线分析工作台](https://8.222.221.236.sslip.io/)。打开后可注册自己的
-账号；注册成功会自动登录，项目与数据按账号隔离。密码须为 12-128 个字符且不能包含用户名。
+## 一次分析能查到什么？
 
-截至 **2026-09-17**，阿里云新加坡轻量服务器上的小规模版本已正式上线，公网就绪检查正常，
-自助注册和真实 AI Agent 已开启。最新完整验收包括：
+以「模型准确率是多少？」为例，DataTrace 会引用留出测试集上的结果。你可以回看候选模型的交叉验证分数、基线模型表现和混淆矩阵，判断这个数字意味着什么。
 
-- 新账号完成注册、自动登录、账号隔离、退出重登，并完成上传、质量扫描、模型训练、报告下载。
-- 真实 DeepSeek Agent 完成证据解读、只读工具调用、分析规划、确认前阻断及确认后的真实建模执行；
-  3 个轮次、6 次工具调用全部成功。
-- 真实模型 Agent 五类固定数据集、50 个场景全部通过：任务、任务规则与硬规则均为 100%，
-  P95 延迟 29.960 秒，未授权写操作为 0；完整基线与两例范围化复测链路保留在评测报告中。
-- Agent 运行可按项目查看并只读回放，校验状态迁移、工具终态与资源引用，不会重复执行写操作。
-- 最新候选版增加数据版本感知的结构化记忆、安全语义指标层、候选 Prompt/
-  模型对比重放、受控工具执行检查点和脱敏 Bad Case 导出。
-- 最新候选版后端 201 项、前端 37 项测试通过，后端覆盖率 83.32%，类型检查、
-  OpenAPI 与生产构建通过。
-- 服务器侧 500 请求、并发 8：0 失败，P95 211.184 ms，吞吐 54.740 req/s；该指标为轻量读取探针，
-  不代表 8 个并发分析任务或大文件容量。
-- Playwright 完成桌面与 390px 移动端注册、建项目、上传和 Agent 问答验收，无页面异常或 5xx。
+- **计算与解读分开**。scikit-learn 负责训练和计算指标，语言模型根据已验证的结果撰写解读。
+- **执行前确认**。你可以先修改 Agent 提出的清洗或建模计划，再确认执行。回放历史记录不会重新运行任务。
 
-当前为单机小规模试点（`CONDITIONAL GO`），使用 SQLite 和本机文件持久化，已配置每日
-本机备份、健康巡检与服务自启动。异机备份、外部告警、自有域名和续费安排仍待补齐；跨境
-访问延迟会受线路影响。LLM 使用 DeepSeek OpenAI-compatible API 与 `deepseek-flash`；模型不可用时，
-核心分析、建模和报告仍可独立运行，证据回答会按策略降级。
-详见[项目状态](docs/development/PROJECT_STATUS.md)、[线上验收记录](docs/quality/SMALL_TRAFFIC_ACCEPTANCE.md)和
-[Agent 评测方法](docs/quality/AGENT_EVALUATION.md)。
-
-## 目录导航
-
-```text
-.
-├── backend/                 # FastAPI API、领域服务、持久化、Worker 和测试
-├── frontend/                # React 页面、API Client、Mock 和组件测试
-├── docs/
-│   ├── api/                 # OpenAPI、对接规范和契约变更记录
-│   ├── data/                # 数据持久化规范和数据库实现说明
-│   ├── design/              # 产品界面概念图
-│   ├── development/         # 技术决策、并行开发计划和会话指南
-│   └── product/             # PRD/SRS 及最终渲染件
-└── scripts/                 # 安装、契约校验和文档生成工具
-```
-
-第三方依赖和运行缓存不属于项目源码：
-
-```text
-backend/.venv/
-frontend/node_modules/
-backend/data/
-frontend/dist/
-```
+核心分析无需模型密钥。要使用对话助手，请配置模型服务并开启 `LLM_ENABLED=true`。更多例子见 [50 个评测场景](backend/tests/fixtures/llm_eval/evidence_narrative_cases.json)。
 
 ## 开始开发
 
-先阅读 [开发协作入口](docs/README.md)，再根据工作方向进入：
+项目采用 React + FastAPI 前后端分离架构，以 OpenAPI 作为接口唯一事实源。先阅读[开发协作入口](docs/README.md)，再根据工作方向进入：
 
 - [前端说明](frontend/README.md)
 - [后端说明](backend/README.md)
@@ -109,6 +63,30 @@ cd frontend
 cp .env.example .env.local
 pnpm install
 pnpm dev
+```
+
+## 目录导航
+
+```text
+.
+├── backend/                 # FastAPI API、领域服务、持久化、Worker 和测试
+├── frontend/                # React 页面、API Client、Mock 和组件测试
+├── docs/
+│   ├── api/                 # OpenAPI、对接规范和契约变更记录
+│   ├── data/                # 数据持久化规范和数据库实现说明
+│   ├── design/              # 产品界面概念图
+│   ├── development/         # 技术决策、并行开发计划和会话指南
+│   └── product/             # PRD/SRS 及最终渲染件
+└── scripts/                 # 安装、契约校验和文档生成工具
+```
+
+第三方依赖和运行缓存不属于项目源码：
+
+```text
+backend/.venv/
+frontend/node_modules/
+backend/data/
+frontend/dist/
 ```
 
 ## 质量检查
@@ -181,6 +159,40 @@ Assistant 支持项目内多轮问答、受约束分析规划、白名单工具�
 同时按系统能力开放。受控灰度已完成，但更广泛的生产放量仍受环境、合规和发布签署约束。
 实施与验收记录见[大模型能力扩展计划](docs/development/LLM_EXTENSION_PLAN.md)和
 [LLM 生产验收](docs/quality/LLM_PRODUCTION_ACCEPTANCE.md)。
+
+## 历史上线记录与开发进度
+
+**2026-10-10 开发复核**：已恢复 `master@191250b` 上下文，修复结构化记忆的版本与
+到期边界；本地后端 205 项、前端 37 项测试及类型、契约、构建和离线 Agent 门禁通过。
+以下 2026-09-17 上线信息为历史记录，线上当前状态本轮未核验。详见
+[项目状态](docs/development/PROJECT_STATUS.md)。
+
+历史网站地址：[DataTrace 在线分析工作台](https://8.222.221.236.sslip.io/)。打开后可注册自己的
+账号；注册成功会自动登录，项目与数据按账号隔离。密码须为 12-128 个字符且不能包含用户名。
+
+截至 **2026-09-17**，阿里云新加坡轻量服务器上的小规模版本已正式上线，公网就绪检查正常，
+自助注册和真实 AI Agent 已开启。最新完整验收包括：
+
+- 新账号完成注册、自动登录、账号隔离、退出重登，并完成上传、质量扫描、模型训练、报告下载。
+- 真实 DeepSeek Agent 完成证据解读、只读工具调用、分析规划、确认前阻断及确认后的真实建模执行；
+  3 个轮次、6 次工具调用全部成功。
+- 真实模型 Agent 五类固定数据集、50 个场景全部通过：任务、任务规则与硬规则均为 100%，
+  P95 延迟 29.960 秒，未授权写操作为 0；完整基线与两例范围化复测链路保留在评测报告中。
+- Agent 运行可按项目查看并只读回放，校验状态迁移、工具终态与资源引用，不会重复执行写操作。
+- 最新候选版增加数据版本感知的结构化记忆、安全语义指标层、候选 Prompt/
+  模型对比重放、受控工具执行检查点和脱敏 Bad Case 导出。
+- 最新候选版后端 201 项、前端 37 项测试通过，后端覆盖率 83.32%，类型检查、
+  OpenAPI 与生产构建通过。
+- 服务器侧 500 请求、并发 8：0 失败，P95 211.184 ms，吞吐 54.740 req/s；该指标为轻量读取探针，
+  不代表 8 个并发分析任务或大文件容量。
+- Playwright 完成桌面与 390px 移动端注册、建项目、上传和 Agent 问答验收，无页面异常或 5xx。
+
+当前为单机小规模试点（`CONDITIONAL GO`），使用 SQLite 和本机文件持久化，已配置每日
+本机备份、健康巡检与服务自启动。异机备份、外部告警、自有域名和续费安排仍待补齐；跨境
+访问延迟会受线路影响。LLM 使用 DeepSeek OpenAI-compatible API 与 `deepseek-flash`；模型不可用时，
+核心分析、建模和报告仍可独立运行，证据回答会按策略降级。
+详见[项目状态](docs/development/PROJECT_STATUS.md)、[线上验收记录](docs/quality/SMALL_TRAFFIC_ACCEPTANCE.md)和
+[Agent 评测方法](docs/quality/AGENT_EVALUATION.md)。
 
 ## 目录维护规则
 
