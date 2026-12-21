@@ -11,6 +11,7 @@ async function loadRealClient() {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.resetModules();
 });
@@ -291,4 +292,23 @@ describe("apiClient real mode contract calls", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+});
+
+it("sends parse options as multipart JSON while leaving default uploads unchanged", async () => {
+  const bodies: FormData[] = [];
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    bodies.push(init.body as FormData);
+    return Response.json({
+      job_id: "j1", kind: "dataset_ingestion", status: "queued", progress: 0,
+      current_step: null, resource_type: null, resource_id: null, retry_after_ms: null,
+      created_at: "", updated_at: "", error: null,
+    });
+  });
+  const { apiClient } = await loadRealClient();
+  const csv = new File(["x\ty"], "data.csv");
+  const options = { delimiter: "\t", encoding: "gb18030", header_row: 1 };
+  await apiClient.uploadDataset("p1", csv, "表格", options);
+  await apiClient.uploadDataset("p1", csv, "默认");
+  expect(bodies[0]?.get("parse_options")).toEqual(JSON.stringify(options));
+  expect(bodies[1]?.has("parse_options")).toBe(false);
 });

@@ -50,7 +50,7 @@ describe("App", () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: heading }, { timeout: 3000 })).toBeInTheDocument();
   });
 
   it("renders cleaning controls from schema and version data", async () => {

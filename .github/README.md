@@ -2,7 +2,7 @@
 
 把 CSV、Excel 或 Parquet 表格变成一份可以核对的分析报告。先检查数据质量，再比较候选模型，最后回看每个数字来自哪次计算。
 
-[本地启动](../README.md#开始开发) · [评测方法](../docs/quality/AGENT_EVALUATION.md) · [完整开发文档](../README.md)
+[导入设置](../README.md#导入数据) · [本地启动](../README.md#开始开发) · [评测方法](../docs/quality/AGENT_EVALUATION.md) · [完整开发文档](../README.md)
 
 ![DataTrace 分层数据表与统计图](../docs/design/cover.jpg)
 

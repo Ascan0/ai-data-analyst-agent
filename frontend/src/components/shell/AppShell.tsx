@@ -174,7 +174,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="page">{children}</main>
       </div>
       <CreateProjectModal open={projectModalOpen} onClose={() => setProjectModalOpen(false)} />
-      <UploadDatasetModal open={uploadModalOpen} onClose={() => setUploadModalOpen(false)} />
+      <UploadDatasetModal key={project?.project_id} open={uploadModalOpen} onClose={() => setUploadModalOpen(false)} />
     </div>
   );
 }

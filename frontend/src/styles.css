@@ -2718,6 +2718,7 @@ tbody tr:hover {
 }
 
 .modal__footer {
+  flex-wrap: wrap;
   justify-content: flex-end;
   border-top: 1px solid var(--line);
 }

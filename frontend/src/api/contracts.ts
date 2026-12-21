@@ -5,6 +5,7 @@
  * this module only. `pnpm generate:api` can additionally generate the complete
  * OpenAPI declaration file for contract diffing.
  */
+export type ParseOptions = Partial<import("./generated/schema").components["schemas"]["ParseOptions"]>;
 export type ProjectStatus = "active" | "archived";
 export type DatasetStatus = "active" | "archived";
 export type DatasetVersionStatus = "creating" | "ready" | "failed" | "archived";
