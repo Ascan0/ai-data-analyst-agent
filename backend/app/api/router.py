@@ -7,6 +7,7 @@ from app.api.routes import (
     cleaning,
     datasets,
     evidence,
+    exploration,
     jobs,
     projects,
     quality,
@@ -32,3 +33,4 @@ api_router.include_router(runs.router)
 api_router.include_router(evidence.router)
 api_router.include_router(reports.router)
 api_router.include_router(jobs.router)
+api_router.include_router(exploration.router)

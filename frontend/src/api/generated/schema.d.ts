@@ -179,6 +179,74 @@ export interface paths {
         patch: operations["updateProject"];
         trace?: never;
     };
+    "/projects/{project_id}/profile-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Profile Report */
+        post: operations["getProfileReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/chart-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chart Series */
+        post: operations["getChartSeries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/merge/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Merge */
+        post: operations["previewMerge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/merge/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Merge */
+        post: operations["saveMerge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{project_id}/datasets": {
         parameters: {
             query?: never;
@@ -1330,6 +1398,78 @@ export interface components {
         SemanticMetricPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["SemanticMetric"][];
         };
+        VersionInput: {
+            version_id: string;
+            revision: number;
+        };
+        MergePlan: {
+            left: components["schemas"]["VersionInput"];
+            right: components["schemas"]["VersionInput"];
+            /** @enum {string} */
+            mode: "left" | "inner" | "append";
+            left_key?: string | null;
+            right_key?: string | null;
+        };
+        MergePreview: {
+            left_rows: number;
+            right_rows: number;
+            matched_left: number | null;
+            ignored_right_nulls: number;
+            output_rows: number;
+            output_columns: string[];
+            omitted_columns: number;
+            token: string;
+        };
+        MergeSave: {
+            plan: components["schemas"]["MergePlan"];
+            token: string;
+            name: string;
+        };
+        MergeResult: {
+            dataset: components["schemas"]["Dataset"];
+            version: components["schemas"]["DatasetVersion"];
+        };
+        ColumnInsight: {
+            name: string;
+            missing: number;
+            distinct: number;
+            nonfinite: number;
+            mean: number | null;
+            skew: number | null;
+            outliers: number | null;
+            box: number[] | null;
+            flags: string[];
+        };
+        Association: {
+            x: string;
+            y: string;
+            pairs: number;
+            r: number | null;
+        };
+        ProfileReport: {
+            source: components["schemas"]["VersionInput"];
+            rows: number;
+            omitted: number;
+            duplicates: number;
+            columns: components["schemas"]["ColumnInsight"][];
+            numeric: string[];
+            associations: components["schemas"]["Association"][];
+            advice: string[];
+        };
+        SeriesInput: {
+            source: components["schemas"]["VersionInput"];
+            x: string;
+            y: string;
+            /** @enum {string} */
+            kind: "line" | "scatter";
+        };
+        SeriesResult: {
+            query: components["schemas"]["SeriesInput"];
+            total_rows: number;
+            valid_rows: number;
+            total_points: number;
+            points: number[][];
+        };
         ChartQuery: {
             revision: number;
             dimension: string;
@@ -2396,6 +2536,116 @@ export interface operations {
             404: components["responses"]["NotFound"];
             412: components["responses"]["PreconditionFailed"];
             422: components["responses"]["ValidationError"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getProfileReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileReport"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getChartSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeriesInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    previewMerge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergePlan"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergePreview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    saveMerge: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                project_id: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergeResult"];
+                };
+            };
             default: components["responses"]["Error"];
         };
     };
