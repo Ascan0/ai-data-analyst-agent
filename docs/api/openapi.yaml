@@ -487,6 +487,29 @@ paths:
           $ref: "#/components/responses/ValidationError"
         default:
           $ref: "#/components/responses/Error"
+  /projects/{project_id}/dataset-versions/{version_id}/chart:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+      - $ref: "#/components/parameters/VersionId"
+    post:
+      tags: [Schema]
+      operationId: previewDatasetChart
+      summary: 按指定字段生成只读的全版本统计图
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChartQuery"
+      responses:
+        "200":
+          description: 有效行数、总组数与可展示的分组或分箱
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChartResult"
+        default:
+          $ref: "#/components/responses/Error"
   /projects/{project_id}/dataset-versions/{version_id}/schema:
     parameters:
       - $ref: "#/components/parameters/ProjectId"
@@ -2300,6 +2323,42 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/SemanticMetric"
+    ChartQuery:
+      type: object
+      additionalProperties: false
+      required: [revision, dimension, aggregation]
+      properties:
+        revision: {type: integer, minimum: 1}
+        dimension: {type: string, minLength: 1, maxLength: 255}
+        aggregation: {type: string, enum: [count, sum, average, minimum, maximum, histogram]}
+        measure: {type: [string, "null"], minLength: 1, maxLength: 255}
+    ChartResult:
+      type: object
+      required: [dataset_version_id, query, total_rows, valid_rows, total_groups, points]
+      properties:
+        dataset_version_id: {type: string}
+        query:
+          $ref: "#/components/schemas/ChartQuery"
+        total_rows: {type: integer, minimum: 0}
+        valid_rows: {type: integer, minimum: 0}
+        total_groups: {type: integer, minimum: 0}
+        points:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required: [label, value, rows]
+            properties:
+              label: {type: string}
+              value: {type: number}
+              rows: {type: integer, minimum: 0}
+    ColumnCounts:
+      type: object
+      required: [row_count, null_count, unique_count]
+      properties:
+        row_count: {type: integer, minimum: 0}
+        null_count: {type: integer, minimum: 0}
+        unique_count: {type: integer, minimum: 0}
     ColumnSchema:
       type: object
       required:
@@ -2349,6 +2408,10 @@ components:
             type: string
         sensitive:
           type: boolean
+        counts:
+          oneOf:
+            - $ref: "#/components/schemas/ColumnCounts"
+            - type: "null"
         user_confirmed:
           type: boolean
           default: false

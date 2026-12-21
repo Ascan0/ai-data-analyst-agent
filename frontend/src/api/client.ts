@@ -14,6 +14,8 @@ import type {
   AssistantTurnAccepted,
   Artifact,
   AuthConfig,
+  ChartQuery,
+  ChartResult,
   Claim,
   CleaningOperation,
   CleaningPlan,
@@ -194,6 +196,13 @@ export const apiClient = {
     const params = new URLSearchParams({ limit: "50" });
     if (cursor) params.set("cursor", cursor);
     return request(`/projects/${projectId}/datasets/${datasetId}/versions/${versionId}/preview?${params}`);
+  },
+
+  previewDatasetChart(projectId: string, versionId: string, query: ChartQuery): Promise<ChartResult> {
+    if (API_MODE === "mock") return mockApi.previewDatasetChart(versionId, query);
+    return request(`/projects/${projectId}/dataset-versions/${versionId}/chart`, {
+      method: "POST", body: JSON.stringify(query),
+    });
   },
 
   getDatasetSchema(projectId: string, versionId: string): Promise<DatasetSchema> {

@@ -322,6 +322,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{project_id}/dataset-versions/{version_id}/chart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["parameters"]["ProjectId"];
+                version_id: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 按指定字段生成只读的全版本统计图 */
+        post: operations["previewDatasetChart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{project_id}/dataset-versions/{version_id}/schema": {
         parameters: {
             query?: never;
@@ -1310,6 +1330,30 @@ export interface components {
         SemanticMetricPage: components["schemas"]["PageMeta"] & {
             items: components["schemas"]["SemanticMetric"][];
         };
+        ChartQuery: {
+            revision: number;
+            dimension: string;
+            /** @enum {string} */
+            aggregation: "count" | "sum" | "average" | "minimum" | "maximum" | "histogram";
+            measure?: string | null;
+        };
+        ChartResult: {
+            dataset_version_id: string;
+            query: components["schemas"]["ChartQuery"];
+            total_rows: number;
+            valid_rows: number;
+            total_groups: number;
+            points: {
+                label: string;
+                value: number;
+                rows: number;
+            }[];
+        };
+        ColumnCounts: {
+            row_count: number;
+            null_count: number;
+            unique_count: number;
+        };
         ColumnSchema: {
             name: string;
             /** @enum {string} */
@@ -1323,6 +1367,7 @@ export interface components {
             date_format?: string | null;
             ordinal_values?: string[] | null;
             sensitive: boolean;
+            counts?: components["schemas"]["ColumnCounts"] | null;
             /** @default false */
             user_confirmed: boolean;
         };
@@ -2584,6 +2629,34 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationError"];
+            default: components["responses"]["Error"];
+        };
+    };
+    previewDatasetChart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: components["parameters"]["ProjectId"];
+                version_id: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChartQuery"];
+            };
+        };
+        responses: {
+            /** @description 有效行数、总组数与可展示的分组或分箱 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartResult"];
+                };
+            };
             default: components["responses"]["Error"];
         };
     };
